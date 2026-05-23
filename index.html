@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DogFilms.com — Cinema News, Trailers & Updates</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --color-gold: #f59e0b;
+      --color-gold-light: #fbbf24;
+      --color-gold-dark: #d97706;
+      --color-charcoal: #0b0f19;
+      --color-navy: #0f172a;
+      --color-surface: #131929;
+      --color-surface2: #1a2235;
+      --color-surface3: #1e2a40;
+    }
+  </style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0b0f19;
+      font-family: 'Inter', sans-serif;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .bebas { font-family: 'Bebas Neue', cursive; }
+    .playfair { font-family: 'Playfair Display', serif; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 3px; }
+
+    /* ── Gold Gradient Text ── */
+    .gold-text {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Navbar ── */
+    #navbar {
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(11, 15, 25, 0.97) !important;
+      box-shadow: 0 2px 30px rgba(245, 158, 11, 0.12);
+    }
+
+    /* ── Hero ── */
+    .hero-bg {
+      background-image:
+        linear-gradient(to right, rgba(11,15,25,0.97) 0%, rgba(11,15,25,0.75) 55%, rgba(11,15,25,0.25) 100%),
+        url('https://images.pexels.com/photos/16158304/pexels-photo-16158304.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200');
+      background-size: cover;
+      background-position: center;
+    }
+    .hero-overlay {
+      background: linear-gradient(180deg, transparent 40%, #0b0f19 100%);
+    }
+
+    /* ── Glow ── */
+    .gold-glow { box-shadow: 0 0 20px rgba(245,158,11,0.45), 0 0 60px rgba(245,158,11,0.15); }
+    .gold-glow-sm { box-shadow: 0 0 12px rgba(245,158,11,0.3); }
+    .card-glow:hover { box-shadow: 0 8px 40px rgba(245,158,11,0.18), 0 2px 12px rgba(0,0,0,0.6); }
+
+    /* ── Cards ── */
+    .news-card {
+      background: linear-gradient(135deg, #131929 0%, #1a2235 100%);
+      border: 1px solid rgba(245,158,11,0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .news-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(245,158,11,0.35);
+    }
+    .movie-card {
+      background: linear-gradient(160deg, #131929 0%, #0f172a 100%);
+      border: 1px solid rgba(245,158,11,0.10);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .movie-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(245,158,11,0.40);
+    }
+
+    /* ── Countdown digits ── */
+    .countdown-digit {
+      background: linear-gradient(160deg, #1e2a40 0%, #131929 100%);
+      border: 1px solid rgba(245,158,11,0.25);
+      min-width: 52px;
+    }
+
+    /* ── Category tabs ── */
+    .cat-tab {
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0f19;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(245,158,11,0.4);
+    }
+    .cat-tab:not(.active):hover {
+      border-color: rgba(245,158,11,0.5);
+      color: #f59e0b;
+    }
+
+    /* ── Live indicator ── */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+    .live-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+    /* ── Search bar ── */
+    #searchInput:focus { box-shadow: 0 0 0 2px rgba(245,158,11,0.5); }
+
+    /* ── Ticker ── */
+    @keyframes ticker-move {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-inner { animation: ticker-move 30s linear infinite; white-space: nowrap; }
+    .ticker-inner:hover { animation-play-state: paused; }
+
+    /* ── Image overlay ── */
+    .img-overlay { transition: opacity 0.4s ease; }
+    .news-card:hover .img-overlay { opacity: 0.5; }
+
+    /* ── Section divider ── */
+    .section-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+    }
+
+    /* ── Star rating ── */
+    .star { color: #f59e0b; }
+    .star-empty { color: #334155; }
+
+    /* ── Hamburger ── */
+    .hamburger span {
+      display: block; height: 2px; background: #f59e0b;
+      transition: all 0.3s ease; border-radius: 2px;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* ── Mobile Menu ── */
+    #mobileMenu {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    #mobileMenu.open { max-height: 520px; opacity: 1; }
+
+    /* ── Floating badge ── */
+    @keyframes float-badge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-badge { animation: float-badge 2.5s ease-in-out infinite; }
+
+    /* ── Scroll-in animation ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Progress bar ── */
+    .hype-bar { background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 4px; }
+
+    /* ── Poster image ── */
+    .poster-img { object-fit: cover; transition: transform 0.5s ease; }
+    .movie-card:hover .poster-img { transform: scale(1.06); }
+
+    /* ── Footer gradient ── */
+    .footer-gradient {
+      background: linear-gradient(180deg, #0b0f19 0%, #060a12 100%);
+      border-top: 1px solid rgba(245,158,11,0.12);
+    }
+
+    /* ── Watch btn ── */
+    .watch-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      transition: all 0.3s ease;
+    }
+    .watch-btn:hover {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 0 25px rgba(245,158,11,0.55);
+      transform: translateY(-2px);
+    }
+
+    /* ── Tag badges ── */
+    .tag-teaser { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: #f59e0b; }
+    .tag-release { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171; }
+    .tag-review { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: #4ade80; }
+    .tag-web { background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.4); color: #818cf8; }
+    .tag-upcoming { background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.4); color: #38bdf8; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  BREAKING NEWS TICKER                             -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="bg-amber-500 text-black text-xs font-bold overflow-hidden relative z-50">
+  <div class="flex items-center">
+    <span class="bg-black text-amber-400 px-3 py-1.5 shrink-0 tracking-widest text-xs bebas">BREAKING</span>
+    <div class="overflow-hidden flex-1 py-1.5">
+      <div class="ticker-inner inline-flex gap-12 px-4">
+        <span>🎬 Avengers: Doomsday trailer drops — 200M views in 24 hours</span>
+        <span>🏆 Oscar nominations 2025 — Full list announced</span>
+        <span>🎥 James Cameron confirms Avatar 3 release pushed to 2026</span>
+        <span>⭐ Tom Cruise wraps Mission Impossible 8 — Final chapter confirmed</span>
+        <span>🇮🇳 Pushpa 3 officially greenlit — Allu Arjun confirms return</span>
+        <span>🎬 Avengers: Doomsday trailer drops — 200M views in 24 hours</span>
+        <span>🏆 Oscar nominations 2025 — Full list announced</span>
+        <span>🎥 James Cameron confirms Avatar 3 release pushed to 2026</span>
+        <span>⭐ Tom Cruise wraps Mission Impossible 8 — Final chapter confirmed</span>
+        <span>🇮🇳 Pushpa 3 officially greenlit — Allu Arjun confirms return</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  NAVBAR                                           -->
+<!-- ══════════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-7 left-0 right-0 z-40 transition-all duration-300" style="background: rgba(11,15,25,0.5); backdrop-filter: blur(16px);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2 group shrink-0">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center gold-glow-sm" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="bebas text-xl tracking-wider gold-text">DogFilms</span><span class="bebas text-xl tracking-wider text-slate-300">.com</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-1">
+        <a href="#home" class="nav-link px-4 py-2 text-sm font-medium text-amber-400 rounded-lg" style="background: rgba(245,158,11,0.1);">Home</a>
+        <a href="#upcoming" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-amber-400 rounded-lg hover:bg-amber-400/5 transition-all">Upcoming</a>
+        <a href="#categories" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-amber-400 rounded-lg hover:bg-amber-400/5 transition-all">Bollywood</a>
+        <a href="#categories" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-amber-400 rounded-lg hover:bg-amber-400/5 transition-all">Hollywood</a>
+        <a href="#reviews" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-amber-400 rounded-lg hover:bg-amber-400/5 transition-all">Reviews</a>
+      </div>
+
+      <!-- Search + Live + Hamburger -->
+      <div class="flex items-center gap-3">
+        <!-- Search Bar -->
+        <div class="relative hidden md:flex items-center">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search movies..."
+            class="w-48 lg:w-56 pl-9 pr-3 py-2 text-sm rounded-xl outline-none transition-all duration-300"
+            style="background: rgba(255,255,255,0.06); border: 1px solid rgba(245,158,11,0.2); color: #e2e8f0;"
+            onfocus="this.style.width='200px'; this.style.borderColor='rgba(245,158,11,0.6)'"
+          />
+          <svg class="absolute left-2.5 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <!-- Live Indicator -->
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider" style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3);">
+          <span class="live-dot w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+          <span class="text-red-400">LIVE</span>
+        </div>
+
+        <!-- Hamburger -->
+        <button id="hamburgerBtn" class="lg:hidden hamburger flex flex-col gap-1.5 p-2" aria-label="Toggle menu">
+          <span class="w-6"></span>
+          <span class="w-6"></span>
+          <span class="w-4"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu">
+      <div class="py-4 border-t border-white/5 space-y-1">
+        <div class="flex items-center gap-2 px-3 py-2 mb-3" style="background: rgba(255,255,255,0.04); border-radius: 10px;">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" placeholder="Search movies, trailers..." class="flex-1 bg-transparent text-sm text-slate-300 outline-none placeholder-slate-500" />
+        </div>
+        <a href="#home" class="block px-4 py-3 text-sm font-medium text-amber-400 rounded-xl" style="background: rgba(245,158,11,0.08);" onclick="closeMenu()">🏠 Home</a>
+        <a href="#upcoming" class="block px-4 py-3 text-sm font-medium text-slate-300 rounded-xl hover:bg-white/5 transition-all" onclick="closeMenu()">🎬 Upcoming</a>
+        <a href="#categories" class="block px-4 py-3 text-sm font-medium text-slate-300 rounded-xl hover:bg-white/5 transition-all" onclick="closeMenu()">🇮🇳 Bollywood</a>
+        <a href="#categories" class="block px-4 py-3 text-sm font-medium text-slate-300 rounded-xl hover:bg-white/5 transition-all" onclick="closeMenu()">🎥 Hollywood</a>
+        <a href="#reviews" class="block px-4 py-3 text-sm font-medium text-slate-300 rounded-xl hover:bg-white/5 transition-all" onclick="closeMenu()">⭐ Reviews</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  HERO SECTION                                     -->
+<!-- ══════════════════════════════════════════════════ -->
+<section id="home" class="hero-bg relative min-h-screen flex items-center pt-24">
+  <div class="hero-overlay absolute inset-0 pointer-events-none"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
+    <div class="max-w-2xl">
+
+      <!-- Badges -->
+      <div class="flex flex-wrap items-center gap-3 mb-6">
+        <span class="float-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase" style="background: linear-gradient(135deg,#f59e0b,#d97706); color:#0b0f19;">
+          🔥 Trending #1
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase tag-upcoming">
+          ▶ Trailer Out
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold" style="background:rgba(255,255,255,0.08); color:#94a3b8;">
+          Hollywood · Action
+        </span>
+      </div>
+
+      <!-- Title -->
+      <h1 class="bebas text-6xl sm:text-7xl lg:text-8xl leading-none mb-4 tracking-wide" style="text-shadow: 0 4px 30px rgba(0,0,0,0.8);">
+        <span class="text-white">AVENGERS:</span><br/>
+        <span class="gold-text">DOOMSDAY</span>
+      </h1>
+
+      <!-- Meta info -->
+      <div class="flex flex-wrap items-center gap-4 mb-5 text-sm text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"/></svg>
+          May 2, 2025
+        </span>
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+          2h 45m
+        </span>
+        <span class="flex items-center gap-1">
+          <span class="star">★★★★</span><span class="star-empty">★</span>
+          <span class="ml-1 text-slate-300 font-semibold">4.2/5</span>
+        </span>
+        <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">PG-13</span>
+      </div>
+
+      <!-- Description -->
+      <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-xl" style="text-shadow: 0 2px 10px rgba(0,0,0,0.6);">
+        The greatest threat the universe has ever faced. Doctor Doom ascends to power as the Avengers — broken, scattered — must reassemble for one final, desperate stand. The MCU will never be the same.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-wrap gap-4">
+        <button onclick="openTrailer()" class="watch-btn flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-black text-sm tracking-wide">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Watch Trailer
+        </button>
+        <button class="flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-amber-400 transition-all hover:bg-amber-400/10" style="border: 1.5px solid rgba(245,158,11,0.4);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          Add to Watchlist
+        </button>
+      </div>
+
+      <!-- View count -->
+      <div class="mt-8 flex items-center gap-6">
+        <div class="flex -space-x-2">
+          <div class="w-8 h-8 rounded-full border-2 border-amber-500 flex items-center justify-center text-xs font-bold" style="background:#1e2a40; color:#f59e0b;">K</div>
+          <div class="w-8 h-8 rounded-full border-2 border-amber-500 flex items-center justify-center text-xs font-bold" style="background:#1e2a40; color:#f59e0b;">M</div>
+          <div class="w-8 h-8 rounded-full border-2 border-amber-500 flex items-center justify-center text-xs font-bold" style="background:#1e2a40; color:#f59e0b;">A</div>
+          <div class="w-8 h-8 rounded-full border-2 border-amber-500 flex items-center justify-center text-xs font-bold" style="background:#131929; color:#64748b;">+</div>
+        </div>
+        <p class="text-sm text-slate-400"><span class="text-amber-400 font-semibold">204M+</span> views on official trailer</p>
+      </div>
+    </div>
+
+    <!-- Hero Side Cards (desktop) -->
+    <div class="hidden xl:flex flex-col gap-4 absolute right-8 top-1/2 -translate-y-1/2 w-64">
+      <div class="rounded-2xl overflow-hidden" style="background:#131929; border:1px solid rgba(245,158,11,0.15); backdrop-filter:blur(8px);">
+        <div class="relative h-32 overflow-hidden">
+          <img src="https://images.pexels.com/photos/7991491/pexels-photo-7991491.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Cinema" class="w-full h-full object-cover opacity-70" />
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span class="tag-upcoming px-2 py-1 rounded-full text-xs font-semibold">Now Trending</span>
+          </div>
+        </div>
+        <div class="p-3">
+          <p class="text-xs text-amber-400 font-semibold mb-1">MISSION IMPOSSIBLE 8</p>
+          <p class="text-xs text-slate-400">Final chapter confirmed. Tom Cruise says goodbye.</p>
+        </div>
+      </div>
+      <div class="rounded-2xl overflow-hidden" style="background:#131929; border:1px solid rgba(245,158,11,0.15);">
+        <div class="relative h-32 overflow-hidden">
+          <img src="https://images.pexels.com/photos/7991501/pexels-photo-7991501.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Cinema" class="w-full h-full object-cover opacity-70" />
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span class="tag-teaser px-2 py-1 rounded-full text-xs font-semibold">Teaser Out</span>
+          </div>
+        </div>
+        <div class="p-3">
+          <p class="text-xs text-amber-400 font-semibold mb-1">PUSHPA 3</p>
+          <p class="text-xs text-slate-400">Allu Arjun set to return in record-breaking franchise.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll Indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-500 text-xs animate-bounce">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    SCROLL
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  STATS BAR                                        -->
+<!-- ══════════════════════════════════════════════════ -->
+<div style="background: linear-gradient(90deg, #131929, #1a2235); border-top: 1px solid rgba(245,158,11,0.1); border-bottom: 1px solid rgba(245,158,11,0.1);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="text-center">
+        <p class="bebas text-3xl gold-text">1,240+</p>
+        <p class="text-xs text-slate-400 mt-0.5 tracking-wider uppercase">Movies Covered</p>
+      </div>
+      <div class="text-center">
+        <p class="bebas text-3xl gold-text">850K+</p>
+        <p class="text-xs text-slate-400 mt-0.5 tracking-wider uppercase">Monthly Readers</p>
+      </div>
+      <div class="text-center">
+        <p class="bebas text-3xl gold-text">480+</p>
+        <p class="text-xs text-slate-400 mt-0.5 tracking-wider uppercase">Trailer Reviews</p>
+      </div>
+      <div class="text-center">
+        <p class="bebas text-3xl gold-text">98%</p>
+        <p class="text-xs text-slate-400 mt-0.5 tracking-wider uppercase">Accuracy Rate</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  LATEST NEWS SECTION                              -->
+<!-- ══════════════════════════════════════════════════ -->
+<section id="news" class="py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-12">
+    <div>
+      <p class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-2">What's Hot</p>
+      <h2 class="bebas text-5xl text-white tracking-wide">Latest <span class="gold-text">Updates & News</span></h2>
+    </div>
+    <a href="#" class="flex items-center gap-2 text-sm text-amber-400 font-semibold hover:gap-3 transition-all">
+      View All News
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+    </a>
+  </div>
+
+  <!-- Feature + Side Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+    <!-- Big Feature Card -->
+    <div class="lg:col-span-2 news-card card-glow rounded-2xl overflow-hidden fade-up">
+      <div class="relative h-64 sm:h-72 overflow-hidden">
+        <img src="https://images.pexels.com/photos/35161189/pexels-photo-35161189.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Featured news" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, transparent 30%, rgba(19,25,41,0.95) 100%);"></div>
+        <div class="absolute top-4 left-4 flex gap-2">
+          <span class="tag-teaser px-2.5 py-1 rounded-full text-xs font-bold">Teaser Out</span>
+          <span class="tag-upcoming px-2.5 py-1 rounded-full text-xs font-semibold">Hollywood</span>
+        </div>
+        <div class="absolute bottom-4 left-4 right-4">
+          <h3 class="text-xl font-bold text-white mb-1 leading-snug">Avatar 3 First Look Released — James Cameron Promises "Most Ambitious Film Ever"</h3>
+          <p class="text-slate-400 text-sm">Concept art and behind-the-scenes footage drops. A 3-minute teaser has the internet going wild.</p>
+        </div>
+      </div>
+      <div class="p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-400">JD</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Jake Dawson</p>
+              <p class="text-xs text-slate-500">Senior Film Correspondent</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500">
+            <span class="flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+              Jun 12, 2025
+            </span>
+            <span class="flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+              128K reads
+            </span>
+            <span class="flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"/></svg>
+              2.4K comments
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Cards -->
+    <div class="flex flex-col gap-5">
+      <!-- Card 2 -->
+      <div class="news-card card-glow rounded-2xl overflow-hidden flex-1 fade-up" style="transition-delay:0.1s">
+        <div class="relative h-40 overflow-hidden">
+          <img src="https://images.pexels.com/photos/7991394/pexels-photo-7991394.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="News 2" class="w-full h-full object-cover img-overlay" />
+          <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 20%,rgba(19,25,41,0.9) 100%);"></div>
+          <div class="absolute top-3 left-3">
+            <span class="tag-release px-2.5 py-1 rounded-full text-xs font-bold">Release Shifted</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h3 class="text-sm font-bold text-white leading-snug mb-2">Mission Impossible 8 Release Moved to July 4th Weekend — Biggest Summer Showdown</h3>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Jun 10, 2025</span>
+            <span>89K reads</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="news-card card-glow rounded-2xl overflow-hidden flex-1 fade-up" style="transition-delay:0.2s">
+        <div class="relative h-40 overflow-hidden">
+          <img src="https://images.pexels.com/photos/20596898/pexels-photo-20596898.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="News 3" class="w-full h-full object-cover img-overlay" />
+          <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 20%,rgba(19,25,41,0.9) 100%);"></div>
+          <div class="absolute top-3 left-3">
+            <span class="tag-review px-2.5 py-1 rounded-full text-xs font-bold">Review</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h3 class="text-sm font-bold text-white leading-snug mb-2">Pushpa 2: The Rule — Critics Call It A "Masterclass in Mass Cinema" with 97% Rating</h3>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Jun 8, 2025</span>
+            <span>204K reads</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom 3 Cards Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- News Card 4 -->
+    <div class="news-card card-glow rounded-2xl overflow-hidden fade-up" style="transition-delay:0.05s">
+      <div class="relative h-48 overflow-hidden">
+        <img src="https://images.pexels.com/photos/3945315/pexels-photo-3945315.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="News 4" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <div class="absolute top-3 left-3 flex gap-2">
+          <span class="tag-web px-2.5 py-1 rounded-full text-xs font-bold">Web Series</span>
+        </div>
+      </div>
+      <div class="p-5">
+        <h3 class="text-base font-bold text-white leading-snug mb-2">Stranger Things Season 5 Final Trailer — The Upside Down's Last Chapter Begins</h3>
+        <p class="text-xs text-slate-400 mb-4 leading-relaxed">Netflix drops the most anticipated final season trailer. Eleven faces her biggest challenge yet as Hawkins prepares for war.</p>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Jun 5, 2025</span>
+            <span class="text-slate-700">·</span>
+            <span class="text-xs text-slate-500">6 min read</span>
+          </div>
+          <a href="#" class="text-amber-400 text-xs font-semibold hover:text-amber-300 flex items-center gap-1">Read <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- News Card 5 -->
+    <div class="news-card card-glow rounded-2xl overflow-hidden fade-up" style="transition-delay:0.15s">
+      <div class="relative h-48 overflow-hidden">
+        <img src="https://images.pexels.com/photos/8263354/pexels-photo-8263354.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="News 5" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <div class="absolute top-3 left-3">
+          <span class="tag-teaser px-2.5 py-1 rounded-full text-xs font-bold">Bollywood</span>
+        </div>
+      </div>
+      <div class="p-5">
+        <h3 class="text-base font-bold text-white leading-snug mb-2">Singham Returns 3: Rohit Shetty Unveils Massive Action Set — "Biggest Film of My Career"</h3>
+        <p class="text-xs text-slate-400 mb-4 leading-relaxed">Ajay Devgn and Deepika Padukone confirmed as leads. Massive cop-universe crossover officially planned for Diwali 2025.</p>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Jun 3, 2025</span>
+            <span class="text-slate-700">·</span>
+            <span class="text-xs text-slate-500">4 min read</span>
+          </div>
+          <a href="#" class="text-amber-400 text-xs font-semibold hover:text-amber-300 flex items-center gap-1">Read <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- News Card 6 -->
+    <div class="news-card card-glow rounded-2xl overflow-hidden fade-up" style="transition-delay:0.25s">
+      <div class="relative h-48 overflow-hidden">
+        <img src="https://images.pexels.com/photos/19943722/pexels-photo-19943722.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="News 6" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <div class="absolute top-3 left-3">
+          <span class="tag-upcoming px-2.5 py-1 rounded-full text-xs font-bold">Exclusive</span>
+        </div>
+      </div>
+      <div class="p-5">
+        <h3 class="text-base font-bold text-white leading-snug mb-2">Christopher Nolan's Next Film Enters Pre-Production — "A Genre-Defining Sci-Fi Epic"</h3>
+        <p class="text-xs text-slate-400 mb-4 leading-relaxed">Following Oppenheimer's Oscar sweep, Nolan reportedly begins work on a new IP. Cillian Murphy attached for lead role.</p>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Jun 1, 2025</span>
+            <span class="text-slate-700">·</span>
+            <span class="text-xs text-slate-500">5 min read</span>
+          </div>
+          <a href="#" class="text-amber-400 text-xs font-semibold hover:text-amber-300 flex items-center gap-1">Read <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  UPCOMING MOVIES COUNTDOWN                        -->
+<!-- ══════════════════════════════════════════════════ -->
+<section id="upcoming" class="py-20" style="background: linear-gradient(180deg, #0b0f19 0%, #0f172a 50%, #0b0f19 100%);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-14">
+      <p class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-2">Mark Your Calendar</p>
+      <h2 class="bebas text-5xl text-white tracking-wide mb-3">Upcoming <span class="gold-text">Movies</span> Countdown</h2>
+      <p class="text-slate-400 max-w-xl mx-auto text-sm">Your most anticipated films are almost here. Don't miss a single frame.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+
+      <!-- Movie 1 — Avengers Doomsday -->
+      <div class="movie-card card-glow rounded-2xl overflow-hidden fade-up">
+        <div class="relative h-52 overflow-hidden">
+          <img src="https://images.pexels.com/photos/35161189/pexels-photo-35161189.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Avengers" class="poster-img w-full h-full" />
+          <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,0.1) 0%,rgba(15,23,42,0.95) 100%);"></div>
+          <div class="absolute top-3 left-3">
+            <span class="tag-upcoming px-2.5 py-1 rounded-full text-xs font-bold">Hollywood · MCU</span>
+          </div>
+          <div class="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold" style="background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.4); color:#f59e0b;">
+            <span class="live-dot w-1.5 h-1.5 bg-amber-400 rounded-full inline-block"></span>
+            HYPE
+          </div>
+          <div class="absolute bottom-3 left-4 right-4">
+            <h3 class="font-black text-lg text-white leading-none">AVENGERS: DOOMSDAY</h3>
+            <p class="text-amber-400 text-xs font-semibold mt-0.5">Directed by Russo Brothers · May 2, 2025</p>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <!-- Countdown -->
+          <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-3">Countdown To Release</p>
+          <div class="flex gap-2 mb-5" id="countdown1">
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c1-days">--</p>
+              <p class="text-slate-500 text-xs">Days</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c1-hours">--</p>
+              <p class="text-slate-500 text-xs">Hrs</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c1-mins">--</p>
+              <p class="text-slate-500 text-xs">Mins</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c1-secs">--</p>
+              <p class="text-slate-500 text-xs">Secs</p>
+            </div>
+          </div>
+
+          <!-- Hype meter -->
+          <div class="mb-4">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Audience Hype Meter</span>
+              <span class="text-amber-400 font-bold">98%</span>
+            </div>
+            <div class="w-full h-2 rounded-full" style="background:rgba(255,255,255,0.07);">
+              <div class="hype-bar h-2 rounded-full" style="width:98%;"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="openTrailer()" class="flex-1 watch-btn flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-black">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Trailer
+            </button>
+            <button class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-amber-400 transition-all hover:bg-amber-400/10" style="border:1.5px solid rgba(245,158,11,0.3);">+ Watchlist</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 2 — Mission Impossible 8 -->
+      <div class="movie-card card-glow rounded-2xl overflow-hidden fade-up" style="transition-delay:0.15s">
+        <div class="relative h-52 overflow-hidden">
+          <img src="https://images.pexels.com/photos/16158304/pexels-photo-16158304.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Mission Impossible" class="poster-img w-full h-full" />
+          <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,0.1) 0%,rgba(15,23,42,0.95) 100%);"></div>
+          <div class="absolute top-3 left-3">
+            <span class="tag-release px-2.5 py-1 rounded-full text-xs font-bold">Hollywood · Action</span>
+          </div>
+          <div class="absolute bottom-3 left-4 right-4">
+            <h3 class="font-black text-lg text-white leading-none">MISSION IMPOSSIBLE 8</h3>
+            <p class="text-amber-400 text-xs font-semibold mt-0.5">Tom Cruise · July 4, 2025</p>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-3">Countdown To Release</p>
+          <div class="flex gap-2 mb-5">
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c2-days">--</p>
+              <p class="text-slate-500 text-xs">Days</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c2-hours">--</p>
+              <p class="text-slate-500 text-xs">Hrs</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c2-mins">--</p>
+              <p class="text-slate-500 text-xs">Mins</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c2-secs">--</p>
+              <p class="text-slate-500 text-xs">Secs</p>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Audience Hype Meter</span>
+              <span class="text-amber-400 font-bold">94%</span>
+            </div>
+            <div class="w-full h-2 rounded-full" style="background:rgba(255,255,255,0.07);">
+              <div class="hype-bar h-2 rounded-full" style="width:94%;"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="openTrailer()" class="flex-1 watch-btn flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-black">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Trailer
+            </button>
+            <button class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-amber-400 transition-all hover:bg-amber-400/10" style="border:1.5px solid rgba(245,158,11,0.3);">+ Watchlist</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 3 — Pushpa 3 -->
+      <div class="movie-card card-glow rounded-2xl overflow-hidden fade-up" style="transition-delay:0.3s">
+        <div class="relative h-52 overflow-hidden">
+          <img src="https://images.pexels.com/photos/36806859/pexels-photo-36806859.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Pushpa" class="poster-img w-full h-full" />
+          <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,0.1) 0%,rgba(15,23,42,0.95) 100%);"></div>
+          <div class="absolute top-3 left-3">
+            <span class="tag-teaser px-2.5 py-1 rounded-full text-xs font-bold">Bollywood · Mass</span>
+          </div>
+          <div class="absolute bottom-3 left-4 right-4">
+            <h3 class="font-black text-lg text-white leading-none">PUSHPA 3: THE LEGEND</h3>
+            <p class="text-amber-400 text-xs font-semibold mt-0.5">Allu Arjun · Dec 25, 2025</p>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-3">Countdown To Release</p>
+          <div class="flex gap-2 mb-5">
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c3-days">--</p>
+              <p class="text-slate-500 text-xs">Days</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c3-hours">--</p>
+              <p class="text-slate-500 text-xs">Hrs</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c3-mins">--</p>
+              <p class="text-slate-500 text-xs">Mins</p>
+            </div>
+            <div class="countdown-digit rounded-xl p-2 text-center flex-1">
+              <p class="bebas text-2xl text-amber-400" id="c3-secs">--</p>
+              <p class="text-slate-500 text-xs">Secs</p>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Audience Hype Meter</span>
+              <span class="text-amber-400 font-bold">96%</span>
+            </div>
+            <div class="w-full h-2 rounded-full" style="background:rgba(255,255,255,0.07);">
+              <div class="hype-bar h-2 rounded-full" style="width:96%;"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="openTrailer()" class="flex-1 watch-btn flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-black">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Teaser
+            </button>
+            <button class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-amber-400 transition-all hover:bg-amber-400/10" style="border:1.5px solid rgba(245,158,11,0.3);">+ Watchlist</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  CATEGORIES SECTION                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<section id="categories" class="py-20 max-w-7xl mx-auto px-4 sm:px-6">
+  <div class="text-center mb-12">
+    <p class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-2">Browse by Category</p>
+    <h2 class="bebas text-5xl text-white tracking-wide">Explore <span class="gold-text">Categories</span></h2>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="flex flex-wrap justify-center gap-3 mb-12" id="catTabs">
+    <button class="cat-tab active px-6 py-2.5 rounded-full text-sm font-semibold border border-amber-500/30" data-cat="all">🎬 All</button>
+    <button class="cat-tab px-6 py-2.5 rounded-full text-sm font-semibold text-slate-300 border border-white/10" data-cat="hollywood">🎥 Hollywood</button>
+    <button class="cat-tab px-6 py-2.5 rounded-full text-sm font-semibold text-slate-300 border border-white/10" data-cat="bollywood">🇮🇳 Bollywood</button>
+    <button class="cat-tab px-6 py-2.5 rounded-full text-sm font-semibold text-slate-300 border border-white/10" data-cat="web">💻 Web Series</button>
+    <button class="cat-tab px-6 py-2.5 rounded-full text-sm font-semibold text-slate-300 border border-white/10" data-cat="reviews">⭐ Reviews</button>
+  </div>
+
+  <!-- Category Content Grid -->
+  <div id="catGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+    <!-- Items: data-cat for filtering -->
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="hollywood">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/35285706/pexels-photo-35285706.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Hollywood" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-upcoming px-2 py-1 rounded-full text-xs font-bold">Hollywood</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">The Dark Knight Returns — WB Confirms Reboot</h4>
+        <p class="text-xs text-slate-500">May 28, 2025 · 5 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="bollywood">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/7991501/pexels-photo-7991501.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Bollywood" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-teaser px-2 py-1 rounded-full text-xs font-bold">Bollywood</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">Kalki 2898 AD Sequel — Prabhas Returns to Save Humanity</h4>
+        <p class="text-xs text-slate-500">May 22, 2025 · 4 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="web">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/8263344/pexels-photo-8263344.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Web Series" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-web px-2 py-1 rounded-full text-xs font-bold">Web Series</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">The Witcher Season 4 — Liam Hemsworth Debuts as Geralt</h4>
+        <p class="text-xs text-slate-500">May 18, 2025 · 3 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="reviews">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/1790556/pexels-photo-1790556.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Review" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-review px-2 py-1 rounded-full text-xs font-bold">Review ★★★★★</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">Interstellar 10th Anniversary Re-Release — Still a Masterpiece</h4>
+        <p class="text-xs text-slate-500">May 14, 2025 · 8 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="hollywood">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/20596898/pexels-photo-20596898.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Hollywood 2" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-upcoming px-2 py-1 rounded-full text-xs font-bold">Hollywood</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">Jurassic World: Rebirth Full Cast Revealed — Icons Return</h4>
+        <p class="text-xs text-slate-500">May 10, 2025 · 4 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="bollywood">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/7991394/pexels-photo-7991394.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Bollywood 2" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-teaser px-2 py-1 rounded-full text-xs font-bold">Bollywood</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">Shah Rukh Khan Announces Comeback Film — Title Kept Secret Until Release</h4>
+        <p class="text-xs text-slate-500">May 6, 2025 · 3 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="web">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/19943722/pexels-photo-19943722.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Web 2" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-web px-2 py-1 rounded-full text-xs font-bold">Web Series</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">Squid Game Season 3 — Netflix Drops Explosive Final Trailer</h4>
+        <p class="text-xs text-slate-500">May 2, 2025 · 5 min read</p>
+      </div>
+    </div>
+
+    <div class="cat-item news-card card-glow rounded-2xl overflow-hidden" data-cat="reviews">
+      <div class="relative h-40 overflow-hidden">
+        <img src="https://images.pexels.com/photos/13448629/pexels-photo-13448629.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="Review 2" class="w-full h-full object-cover img-overlay" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 30%,rgba(19,25,41,0.95) 100%);"></div>
+        <span class="absolute top-3 left-3 tag-review px-2 py-1 rounded-full text-xs font-bold">Review ★★★★</span>
+      </div>
+      <div class="p-4">
+        <h4 class="text-sm font-bold text-white leading-snug mb-1">Moana 2 Review — Disney's Most Emotional Sequel Since Toy Story 3</h4>
+        <p class="text-xs text-slate-500">Apr 28, 2025 · 6 min read</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  REVIEW SPOTLIGHT SECTION                         -->
+<!-- ══════════════════════════════════════════════════ -->
+<section id="reviews" class="py-20" style="background: linear-gradient(180deg, #0b0f19 0%, #0d1420 100%);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-12">
+      <div>
+        <p class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-2">Critics' Corner</p>
+        <h2 class="bebas text-5xl text-white tracking-wide">Top <span class="gold-text">Reviews</span> This Week</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Review 1 -->
+      <div class="movie-card card-glow rounded-2xl p-6 fade-up">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-amber-500/20">
+            <img src="https://images.pexels.com/photos/29696177/pexels-photo-29696177.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800" alt="Movie" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold text-white text-sm leading-snug">Avengers: Doomsday</h3>
+            <p class="text-xs text-amber-400 mb-2">MCU · 2025</p>
+            <div class="flex items-center gap-0.5">
+              <span class="star text-sm">★★★★</span><span class="star-empty text-sm">★</span>
+              <span class="ml-1 text-xs text-slate-400 font-semibold">4.2/5</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed italic mb-4">"A thunderous, emotionally devastating blockbuster that redefines what superhero cinema can be. Doctor Doom is the villain we deserved all along."</p>
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-400">SR</div>
+          <div>
+            <p class="text-xs font-semibold text-white">Sarah Reynolds</p>
+            <p class="text-xs text-slate-600">DogFilms Chief Critic</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review 2 -->
+      <div class="movie-card card-glow rounded-2xl p-6 fade-up" style="transition-delay:0.1s">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-amber-500/20">
+            <img src="https://images.pexels.com/photos/3945315/pexels-photo-3945315.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800" alt="Movie" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold text-white text-sm leading-snug">Pushpa 2: The Rule</h3>
+            <p class="text-xs text-amber-400 mb-2">Telugu · 2024</p>
+            <div class="flex items-center gap-0.5">
+              <span class="star text-sm">★★★★★</span>
+              <span class="ml-1 text-xs text-slate-400 font-semibold">5/5</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed italic mb-4">"Allu Arjun delivers a career-defining performance. The final act is so electrifying, you'll forget you've been sitting for 3 hours."</p>
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-400">RK</div>
+          <div>
+            <p class="text-xs font-semibold text-white">Raj Kumar</p>
+            <p class="text-xs text-slate-600">Bollywood Specialist</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review 3 -->
+      <div class="movie-card card-glow rounded-2xl p-6 fade-up" style="transition-delay:0.2s">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-amber-500/20">
+            <img src="https://images.pexels.com/photos/19830142/pexels-photo-19830142.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800" alt="Movie" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold text-white text-sm leading-snug">Stranger Things S5</h3>
+            <p class="text-xs text-amber-400 mb-2">Netflix · 2025</p>
+            <div class="flex items-center gap-0.5">
+              <span class="star text-sm">★★★★</span><span class="star-empty text-sm">★</span>
+              <span class="ml-1 text-xs text-slate-400 font-semibold">4.5/5</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed italic mb-4">"A bittersweet, thrilling farewell to Hawkins. The Duffer Brothers stick the landing in what is easily the best season since Season 2."</p>
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-400">LM</div>
+          <div>
+            <p class="text-xs font-semibold text-white">Lisa Martin</p>
+            <p class="text-xs text-slate-600">OTT Correspondent</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  NEWSLETTER SECTION                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="py-16 px-4 sm:px-6">
+  <div class="max-w-3xl mx-auto text-center">
+    <div class="rounded-3xl p-10 sm:p-14 relative overflow-hidden" style="background: linear-gradient(135deg, #131929 0%, #1a2235 100%); border: 1px solid rgba(245,158,11,0.15);">
+      <!-- Glow blobs -->
+      <div class="absolute top-0 left-1/4 w-64 h-64 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%);"></div>
+      <div class="absolute bottom-0 right-1/4 w-48 h-48 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%);"></div>
+
+      <div class="relative z-10">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 gold-glow" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          <svg class="w-7 h-7 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </div>
+        <h2 class="bebas text-4xl text-white tracking-wide mb-3">Never Miss A <span class="gold-text">Scene</span></h2>
+        <p class="text-slate-400 text-sm mb-8 max-w-md mx-auto">Get the hottest movie news, trailers, and exclusive behind-the-scenes updates delivered straight to your inbox every Friday.</p>
+        <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+          <input id="emailInput" type="email" placeholder="Enter your email address" class="flex-1 px-4 py-3.5 rounded-xl text-sm outline-none" style="background:rgba(255,255,255,0.06); border:1px solid rgba(245,158,11,0.2); color:#e2e8f0;" />
+          <button onclick="subscribeEmail()" class="watch-btn px-6 py-3.5 rounded-xl text-sm font-bold text-black whitespace-nowrap">
+            Subscribe Free
+          </button>
+        </div>
+        <p id="subscribeMsg" class="text-xs text-green-400 mt-3 hidden">🎬 Welcome aboard! You're now part of the DogFilms family.</p>
+        <p class="text-xs text-slate-600 mt-4">No spam. Unsubscribe anytime. 850K+ cinephiles already subscribed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  FOOTER                                           -->
+<!-- ══════════════════════════════════════════════════ -->
+<footer class="footer-gradient pt-16 pb-8 px-4 sm:px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center gold-glow-sm" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>
+          </div>
+          <div>
+            <span class="bebas text-xl tracking-wider gold-text">DogFilms</span><span class="bebas text-xl tracking-wider text-slate-400">.com</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-5">Your ultimate destination for movie news, trailer breakdowns, box office analysis, and cinematic culture — delivered with passion.</p>
+        <!-- Social Icons -->
+        <div class="flex gap-3">
+          <a href="#" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 transition-all" style="border:1px solid rgba(255,255,255,0.08);" aria-label="Twitter/X">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 transition-all" style="border:1px solid rgba(255,255,255,0.08);" aria-label="Instagram">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 transition-all" style="border:1px solid rgba(255,255,255,0.08);" aria-label="YouTube">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 transition-all" style="border:1px solid rgba(255,255,255,0.08);" aria-label="Facebook">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h4 class="text-white font-bold text-sm mb-5 tracking-wider uppercase">Quick Links</h4>
+        <ul class="space-y-3">
+          <li><a href="#home" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Home</a></li>
+          <li><a href="#upcoming" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Upcoming Movies</a></li>
+          <li><a href="#categories" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Bollywood</a></li>
+          <li><a href="#categories" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Hollywood</a></li>
+          <li><a href="#reviews" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Reviews</a></li>
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Box Office</a></li>
+        </ul>
+      </div>
+
+      <!-- Categories -->
+      <div>
+        <h4 class="text-white font-bold text-sm mb-5 tracking-wider uppercase">Categories</h4>
+        <ul class="space-y-3">
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Trailers & Teasers</a></li>
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Cast & Crew</a></li>
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Web Series</a></li>
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> OTT Updates</a></li>
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Awards Season</a></li>
+          <li><a href="#" class="text-slate-400 text-sm hover:text-amber-400 transition-colors flex items-center gap-2"><span class="text-amber-600">›</span> Film Festivals</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h4 class="text-white font-bold text-sm mb-5 tracking-wider uppercase">Contact Us</h4>
+        <ul class="space-y-4">
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+            <span class="text-slate-400 text-sm">news@dogfilms.com</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+            <span class="text-slate-400 text-sm">Los Angeles, CA · Mumbai, MH</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+            <span class="text-slate-400 text-sm">Press & Partnerships</span>
+          </li>
+        </ul>
+        <div class="mt-5 flex items-center gap-2 px-3 py-2 rounded-xl text-xs" style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.15);">
+          <span class="live-dot w-2 h-2 bg-green-400 rounded-full shrink-0"></span>
+          <span class="text-slate-300">Editorial team online now</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+      <p>© 2025 <span class="text-amber-500 font-semibold">DogFilms.com</span>. All rights reserved. Built for cinephiles worldwide.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-amber-400 transition-colors">Privacy Policy</a>
+        <a href="#" class="hover:text-amber-400 transition-colors">Terms of Use</a>
+        <a href="#" class="hover:text-amber-400 transition-colors">Advertise</a>
+        <a href="#" class="hover:text-amber-400 transition-colors">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  TRAILER MODAL                                    -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="trailerModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="display:none!important; background:rgba(0,0,0,0.92); backdrop-filter:blur(12px);">
+  <div class="relative w-full max-w-4xl rounded-2xl overflow-hidden" style="border:1px solid rgba(245,158,11,0.2);">
+    <button onclick="closeTrailer()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all text-xl font-bold" style="background:rgba(0,0,0,0.7);">✕</button>
+    <div class="aspect-video bg-black flex items-center justify-center" style="background:#0b0f19;">
+      <div class="text-center p-8">
+        <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 gold-glow" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+          <svg class="w-10 h-10 text-black ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <h3 class="bebas text-3xl gold-text mb-2">AVENGERS: DOOMSDAY</h3>
+        <p class="text-slate-400 text-sm mb-6">Official Trailer · 3:14 mins</p>
+        <div class="w-full h-1.5 rounded-full mb-2" style="background:rgba(255,255,255,0.1);">
+          <div class="h-1.5 rounded-full gold-text w-0 transition-all duration-1000" id="trailerProgress" style="background:linear-gradient(90deg,#f59e0b,#d97706);"></div>
+        </div>
+        <p class="text-xs text-slate-600">In a real deployment, embed a YouTube/Vimeo iframe here</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Back to Top Button -->
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-8 right-6 z-40 w-12 h-12 rounded-xl flex items-center justify-center gold-glow-sm opacity-0 pointer-events-none transition-all duration-300" style="background:linear-gradient(135deg,#f59e0b,#d97706);" aria-label="Back to top">
+  <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  JAVASCRIPT                                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<script>
+  /* ── Navbar scroll effect ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+
+    // Back to Top visibility
+    const btn = document.getElementById('backToTop');
+    if (window.scrollY > 400) {
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = 'auto';
+    } else {
+      btn.style.opacity = '0';
+      btn.style.pointerEvents = 'none';
+    }
+  });
+
+  /* ── Hamburger / Mobile Menu ── */
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburgerBtn.addEventListener('click', () => {
+    hamburgerBtn.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  function closeMenu() {
+    hamburgerBtn.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  /* ── Countdown timers ── */
+  const movies = [
+    { date: new Date('2025-05-02T00:00:00'), prefix: 'c1' },
+    { date: new Date('2025-07-04T00:00:00'), prefix: 'c2' },
+    { date: new Date('2025-12-25T00:00:00'), prefix: 'c3' },
+  ];
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function updateCountdowns() {
+    const now = new Date();
+    movies.forEach(movie => {
+      const diff = movie.date - now;
+      if (diff <= 0) {
+        document.getElementById(`${movie.prefix}-days`).textContent = 'OUT';
+        document.getElementById(`${movie.prefix}-hours`).textContent = 'NOW';
+        document.getElementById(`${movie.prefix}-mins`).textContent = '🎬';
+        document.getElementById(`${movie.prefix}-secs`).textContent = '!!';
+        return;
+      }
+      const days  = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins  = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs  = Math.floor((diff % (1000 * 60)) / 1000);
+      document.getElementById(`${movie.prefix}-days`).textContent  = pad(days);
+      document.getElementById(`${movie.prefix}-hours`).textContent = pad(hours);
+      document.getElementById(`${movie.prefix}-mins`).textContent  = pad(mins);
+      document.getElementById(`${movie.prefix}-secs`).textContent  = pad(secs);
+    });
+  }
+
+  updateCountdowns();
+  setInterval(updateCountdowns, 1000);
+
+  /* ── Category Tabs Filtering ── */
+  const tabs = document.querySelectorAll('.cat-tab');
+  const items = document.querySelectorAll('.cat-item');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // Update active tab
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const cat = tab.dataset.cat;
+
+      items.forEach(item => {
+        if (cat === 'all' || item.dataset.cat === cat) {
+          item.style.display = '';
+          item.style.animation = 'fadeIn 0.4s ease forwards';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  /* ── Scroll Fade-Up Animation ── */
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  fadeEls.forEach(el => observer.observe(el));
+
+  /* ── Trailer Modal ── */
+  function openTrailer() {
+    const modal = document.getElementById('trailerModal');
+    modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    document.body.style.overflow = 'hidden';
+    // Animate progress bar
+    setTimeout(() => {
+      document.getElementById('trailerProgress').style.width = '35%';
+    }, 300);
+  }
+
+  function closeTrailer() {
+    const modal = document.getElementById('trailerModal');
+    modal.style.setProperty('display', 'none', 'important');
+    document.body.style.overflow = '';
+    document.getElementById('trailerProgress').style.width = '0';
+  }
+
+  // Close on backdrop click
+  document.getElementById('trailerModal').addEventListener('click', function(e) {
+    if (e.target === this) closeTrailer();
+  });
+
+  // Close on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeTrailer();
+  });
+
+  /* ── Newsletter Subscribe ── */
+  function subscribeEmail() {
+    const input = document.getElementById('emailInput');
+    const msg = document.getElementById('subscribeMsg');
+    const email = input.value.trim();
+    if (!email || !email.includes('@')) {
+      input.style.borderColor = 'rgba(239,68,68,0.6)';
+      setTimeout(() => { input.style.borderColor = 'rgba(245,158,11,0.2)'; }, 1500);
+      return;
+    }
+    msg.classList.remove('hidden');
+    input.value = '';
+    input.placeholder = 'Already subscribed!';
+    input.disabled = true;
+    setTimeout(() => { msg.classList.add('hidden'); }, 5000);
+  }
+
+  /* ── Smooth scroll for nav links ── */
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  /* ── Active nav link highlight on scroll ── */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      const top = sec.offsetTop - 100;
+      if (window.scrollY >= top) current = sec.getAttribute('id');
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('text-amber-400');
+      link.style.background = '';
+      if (link.getAttribute('href') === `#${current}`) {
+        link.classList.add('text-amber-400');
+        link.style.background = 'rgba(245,158,11,0.1)';
+      }
+    });
+  });
+</script>
+</body>
+</html>
